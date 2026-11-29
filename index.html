@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>고교학점제 학교 공간 만족도 설문</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --ink: #1c2330; --sub: #5b6575; --line: #e2e6ee;
+    --brand: #2f5bd3; --brand-soft: #e8eefc; --warn: #c0392b; --radius: 16px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.55; word-break: keep-all;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  header.top { background: linear-gradient(135deg, #2f5bd3, #5b3fd1); color: #fff; padding: 28px 0 56px; }
+  header.top .school { font-size: 14px; opacity: .85; }
+  header.top h1 { margin: 6px 0 4px; font-size: 22px; line-height: 1.35; }
+  header.top .tag { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 13px; font-weight: 600; }
+  main { margin-top: -36px; padding-bottom: calc(110px + var(--safe-b)); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 20px 18px; box-shadow: 0 1px 2px rgba(20,30,60,.06), 0 4px 16px rgba(20,30,60,.05); margin-bottom: 14px; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .muted { color: var(--sub); font-size: 15px; }
+  .notice { background: #fff7e0; border: 1px solid #f3d27a; color: #6d5200; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px; }
+
+  .gallery-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .gallery-head .count { font-size: 13px; color: var(--sub); white-space: nowrap; }
+  .gallery { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 12px -18px 0; padding: 0 18px 6px; scrollbar-width: none; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .space { flex: 0 0 84%; scroll-snap-align: center; background: #fafbfd; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .space .ph { aspect-ratio: 4 / 3; background: #e9edf3; }
+  .space .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .space .body { padding: 12px 14px 14px; }
+  .space .name { font-weight: 700; font-size: 17px; }
+  .space .desc { font-size: 14.5px; color: #3c4554; margin-top: 4px; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #cfd5e0; transition: all .2s; }
+  .dots i.on { background: var(--brand); width: 18px; border-radius: 4px; }
+
+  .q { scroll-margin-top: 16px; transition: box-shadow .2s; }
+  .q.need { box-shadow: 0 0 0 2px var(--warn); }
+  .q .no { font-size: 13px; font-weight: 700; color: var(--brand); }
+  .q .text { font-weight: 600; font-size: 16.5px; margin: 2px 0 12px; }
+  .opts { display: grid; gap: 8px; }
+  .opt { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; cursor: pointer; user-select: none; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt .pt { font-size: 13px; color: var(--sub); }
+  .opt:active { background: #f2f5fb; }
+  .opt.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  .opt.sel .pt { color: var(--brand); }
+  textarea { width: 100%; min-height: 120px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 16px; resize: vertical; background: #fff; }
+  textarea:focus { outline: none; border-color: var(--brand); }
+  .chars { text-align: right; font-size: 12px; color: var(--sub); margin-top: 4px; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 10px 0 calc(10px + var(--safe-b)); }
+  .bar .wrap { display: flex; align-items: center; gap: 12px; }
+  .prog { flex: 1; min-width: 0; }
+  .prog .lbl { font-size: 13px; color: var(--sub); }
+  .prog .lbl b { color: var(--ink); }
+  .track { height: 6px; background: #e6e9f0; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .track > div { height: 100%; width: 0; background: var(--brand); transition: width .25s; }
+  button.submit { flex: 0 0 auto; min-width: 120px; min-height: 50px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+  button.submit.dim { background: #9fb2e6; }
+  button.submit:disabled { opacity: .7; }
+  .err { color: var(--warn); font-size: 14px; margin-top: 8px; }
+  .done { text-align: center; padding: 40px 20px; }
+  .done .big { font-size: 52px; }
+  .done h2 { margin: 8px 0; }
+  .hidden { display: none !important; }
+  @media (min-width: 720px) { header.top h1 { font-size: 26px; } .space { flex-basis: 46%; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="school">휘경여자고등학교</div>
+    <h1>고교학점제 학교 공간<br>운영 만족도 설문</h1>
+    <div class="tag hidden" id="tag"></div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<div class="bar hidden" id="bar">
+  <div class="wrap">
+    <div class="prog">
+      <div class="lbl"><b id="cnt">0</b> / <span id="tot">10</span> 문항 응답</div>
+      <div class="track"><div id="fill"></div></div>
+    </div>
+    <button class="submit dim" id="submitBtn" type="button">제출하기</button>
+  </div>
+</div>
+
+<script>
+/* ===================== 설정 ===================== */
+// Apps Script 웹 앱 주소 (배포 → 배포 관리 → 웹 앱 URL). 제출과 교원키 확인에만 쓰임
+const API_URL = 'https://script.google.com/macros/s/AKfycbw8elhtw4sGQGXWsMAs5Ct_akddjf6a4A3M_zjBE0s5YXyj6emie2V4I9gYyAOM4XHUvw/exec';
+
+const CHOICES = [
+  { label: '매우 그렇다', score: 10 },
+  { label: '그렇다', score: 8 },
+  { label: '보통이다', score: 6 },
+  { label: '그렇지 않다', score: 4 },
+  { label: '전혀 그렇지 않다', score: 2 },
+];
+const OPINION_Q = '우리 학교에서 운영하는 학점제형 공간에 대해 평소 생각했던 내용 및 의견 등을 자유롭게 적어주세요.';
+const SURVEYS = {
+  student: {
+    label: '학생용',
+    desc: '고교학점제 학교 공간 조성 사업의 금년도 운영 성과와 내년도 운영·시설에 대한 의견을 듣기 위한 학생용 만족도 조사입니다. 문항을 잘 읽고 신중하게 답해 주세요.',
+    questions: [
+      '학점제형 공간 조성 및 운영에 따른 안내를 받았다.',
+      '토론·실험·협동학습 등 다양한 형태의 학생 활동 중심 수업이 이루어지도록 학습공간이 갖추어져 있다.',
+      '도서실, 다목적실 등이 학습활동 및 자율활동을 지원할 수 있도록 갖추어져 있다.',
+      '홈베이스 및 학생 휴게 공간이 갖추어져 있다.',
+      '학교 공간의 효율적 배치로 이동 간에 불편함이 없다.',
+      '선택 과목별 수업 교실 및 학교 공간 활용에 대한 안내를 받았다.',
+      '수업 중에 다양한 학습자료, 교구 및 기자재를 활용한다.',
+      '수업 내용에 따라 프로젝트 활동, 발표, 실험·실습 등 다양한 방법으로 수업이 이루어진다.',
+      '자율학습을 위한 공간이 갖추어져 있다.',
+      '진로·진학 상담을 위한 공간이 갖추어져 있다.',
+    ],
+  },
+  teacher: {
+    label: '교원용',
+    desc: '고교학점제 학교 공간 조성 사업의 금년도 운영 성과와 내년도 운영·시설에 대한 의견을 듣기 위한 교원용 만족도 조사입니다. 선생님들께서는 문항에 신중하게 답해 주시기 바랍니다.',
+    questions: [
+      '학점제형 공간 조성 및 운영에 따른 안내를 받았다.',
+      '수업 개선을 위한 예산(연수 운영, 교구 및 학습자료 구입 등)이 적절하게 지원되고 있다.',
+      '학생 선택형 교육과정 운영에 적합한 업무 조직이 구성·운영되고 있다.',
+      '교육과정 편성·운영 과정에서 학교 구성원들의 참여가 이루어진다.',
+      '수업 기자재 등을 활용하여 교과 특성에 맞게 학생 활동 중심의 다양한 수업을 실시한다.',
+      '학생 선택형 교육과정 운영에 적합한 공간 배치가 이루어져 있다.',
+      '토론·실험·협동학습 등 다양한 형태의 학생 활동 중심 수업이 이루어질 수 있도록 학습공간이 갖추어져 있다.',
+      '홈베이스 및 지원·공용 공간 등이 소그룹 활동, 자율학습, 휴식 등을 하기에 용이하도록 조성되어 있다.',
+      '다수의 구성원이 이용할 수 있도록 공간 사용에 대한 적절한 관리가 이루어지고 있다.',
+      '학생의 진로·진학 상담을 위한 공간이 갖추어져 있다.',
+    ],
+  },
+};
+// 공간 소개 (문구·사진을 바꾸려면 이 목록과 img 폴더를 고치세요)
+const SPACES = [
+  { name: '도서관', img: 'library', desc: '휘건서가(HK UNIVERS+CITY). 코타츠 부스형 테이블, 계단형 좌석, 복층 메자닌을 갖춘 "내 집처럼 편안한 소통의 거실"로, 독서·모둠 학습·자율학습을 함께 할 수 있는 공간입니다.' },
+  { name: '꿈담카페', img: 'kkumdam-cafe', desc: '자기주도 학습과 그룹 토의·협의를 할 수 있는 카페형 공간입니다. 혼자 공부하는 창가·긴 테이블 좌석과 함께 이야기 나누는 원탁이 있습니다.' },
+  { name: 'VR미팅룸', img: 'vr-meeting-room', desc: '화상 회의와 온라인 미팅에 맞춰 설계한 공간으로, 해외 자매학교 등 세계와 실시간으로 연결되는 글로벌 소통의 창입니다. 모둠 테이블과 계단식 좌석에서 토론·발표 수업도 합니다.' },
+  { name: '모던가옥', img: 'modern-house', desc: '가사실을 편안한 "집(가옥)"의 모습으로 바꾼 요리·문화 공간입니다. 음식을 만들고 나누며 소통과 협동을 배우고, 동아리 활동과 협의회 공간으로도 쓰입니다.' },
+  { name: 'XR LAB', img: 'xr-lab', desc: '거울교실. VR·AR·MR을 직접 체험하는 컴퓨터 교육실입니다. 한쪽 벽면의 전면 거울을 활용해 댄스 수업과 댄스 동아리 연습도 하고, 음향 시설을 갖춘 개별 룸 3개가 있습니다.' },
+  { name: '형설반', img: 'hyeongseol', desc: '칸막이형 개인 좌석을 갖춘 자율학습 공간입니다. 내 자리에서 집중해서 스스로 공부할 수 있습니다.' },
+  { name: '청운반', img: 'cheongun', desc: '개인 책상이 배치된 자율학습 공간으로, 스스로 계획한 공부에 몰입할 수 있습니다.' },
+  { name: '설렘온', img: 'seollemon', desc: '학생들이 고른 선택과목 수업이 이루어지는 교실입니다.' },
+  { name: '아름자리', img: 'areumjari', desc: '많은 학생이 함께 강의를 듣고 발표할 수 있는 대규모 강의실입니다.' },
+];
+/* ================================================ */
+
+(function () {
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const app = $('#app');
+  const key = (new URLSearchParams(location.search).get('k') || '').trim();
+  const type = key ? 'teacher' : 'student';
+  const sv = SURVEYS[type];
+  const N = sv.questions.length;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  const doneKey = 'hk_space_done_' + type;
+  const draftKey = 'hk_space_draft_' + type;
+
+  const tag = $('#tag'); tag.textContent = sv.label; tag.classList.remove('hidden');
+  document.title = '고교학점제 학교 공간 만족도 설문(' + sv.label + ')';
+
+  // ---------- 화면 그리기 ----------
+  let html = '<div id="keyNotice"></div>';
+  if (store.get(doneKey)) html += '<div class="notice">이 기기에서 이미 제출한 기록이 있어요. 중복 응답이 되지 않도록 해 주세요.</div>';
+  html += '<div class="card"><p class="muted" style="margin:0">' + esc(sv.desc) + '</p></div>';
+  html += '<div class="card"><div class="gallery-head"><h2>우리 학교 학점제형 공간</h2>' +
+    '<span class="count" id="gcount">1 / ' + SPACES.length + '</span></div>' +
+    '<p class="muted" style="margin:0">옆으로 넘기며 살펴본 뒤 아래 문항에 답해 주세요.</p><div class="gallery" id="gallery">' +
+    SPACES.map((s, i) =>
+      '<div class="space"><div class="ph"><img src="img/' + esc(s.img) + '.jpg" alt="' + esc(s.name) + ' 사진" ' +
+      (i < 2 ? '' : 'loading="lazy" ') + 'decoding="async" width="600" height="450"></div>' +
+      '<div class="body"><div class="name">' + esc(s.name) + '</div><div class="desc">' + esc(s.desc) + '</div></div></div>'
+    ).join('') + '</div><div class="dots" id="dots">' + SPACES.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div></div>';
+  sv.questions.forEach((q, i) => {
+    html += '<div class="card q" id="q' + i + '"><div class="no">문항 ' + (i + 1) + '</div><div class="text">' + esc(q) + '</div><div class="opts">' +
+      CHOICES.map((c) => '<label class="opt"><input type="radio" name="q' + i + '" value="' + c.score + '"><span>' + esc(c.label) + '</span><span class="pt">' + c.score + '점</span></label>').join('') +
+      '</div></div>';
+  });
+  html += '<div class="card"><h2>자유 의견 <span class="muted" style="font-weight:400;font-size:14px">(선택)</span></h2>' +
+    '<p class="muted" style="margin-top:0">' + esc(OPINION_Q) + '</p>' +
+    '<textarea id="opinion" maxlength="2000" placeholder="예) 자율학습 공간 좌석이 더 많았으면 좋겠어요."></textarea>' +
+    '<div class="chars"><span id="chars">0</span> / 2000</div><div class="err hidden" id="err"></div></div>';
+  app.innerHTML = html;
+
+  const bar = $('#bar'); bar.classList.remove('hidden');
+  $('#tot').textContent = N;
+  const answers = new Array(N).fill(null);
+  const btn = $('#submitBtn');
+  const op = $('#opinion');
+
+  function update() {
+    const n = answers.filter((a) => a !== null).length;
+    $('#cnt').textContent = n;
+    $('#fill').style.width = (n / N * 100) + '%';
+    btn.classList.toggle('dim', n < N);
+  }
+  function mark(i) {
+    $('#q' + i).querySelectorAll('.opt').forEach((o) => o.classList.toggle('sel', o.querySelector('input').checked));
+  }
+  const saveDraft = () => store.set(draftKey, { answers: answers, opinion: op.value });
+
+  // 새로고침해도 답이 남도록 임시 저장본 복원
+  const draft = store.get(draftKey);
+  if (draft && Array.isArray(draft.answers) && draft.answers.length === N) {
+    draft.answers.forEach((v, i) => {
+      if (v === null) return;
+      const r = app.querySelector('input[name="q' + i + '"][value="' + v + '"]');
+      if (r) { r.checked = true; answers[i] = v; mark(i); }
+    });
+    op.value = draft.opinion || '';
+    $('#chars').textContent = op.value.length;
+  }
+
+  app.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.type !== 'radio') return;
+    const i = Number(t.name.slice(1));
+    const wasEmpty = answers[i] === null;
+    answers[i] = Number(t.value);
+    mark(i);
+    $('#q' + i).classList.remove('need');
+    update(); saveDraft();
+    if (wasEmpty) {
+      const next = answers.findIndex((a, k) => a === null && k > i);
+      if (next >= 0) setTimeout(() => $('#q' + next).scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+    }
+  });
+  op.addEventListener('input', () => { $('#chars').textContent = op.value.length; saveDraft(); });
+
+  // ---------- 교원용: 키 미리 확인 ----------
+  if (type === 'teacher') {
+    fetch(API_URL + '?action=verify&k=' + encodeURIComponent(key))
+      .then((r) => r.json())
+      .then((j) => {
+        if (!j.ok) $('#keyNotice').innerHTML = '<div class="notice" style="background:#fde2e2;border-color:#f0a8a8;color:#8a1f1f">교원용 링크가 올바르지 않습니다. 받은 링크를 처음부터 끝까지 그대로 다시 열어 주세요.</div>';
+      })
+      .catch(() => { /* 확인 실패 시 제출 단계에서 다시 검사 */ });
+  }
+
+  // ---------- 제출 (몰릴 때 자동 재시도) ----------
+  async function post(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      // text/plain 이어야 사전 요청(CORS preflight) 없이 Apps Script로 보낼 수 있음
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw Object.assign(new Error('HTTP ' + res.status), { retry: true });
+    return res.json();
+  }
+
+  btn.addEventListener('click', async () => {
+    const miss = answers.findIndex((a) => a === null);
+    if (miss >= 0) {
+      answers.forEach((a, k) => { if (a === null) $('#q' + k).classList.add('need'); });
+      $('#q' + miss).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const err = $('#err'); err.classList.add('hidden');
+    btn.disabled = true;
+    // 제출 번호: 재시도 때 같은 응답이 두 번 기록되지 않도록 서버가 확인
+    let sid = store.get(draftKey + '_sid');
+    if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store.set(draftKey + '_sid', sid); }
+    const payload = { key: key, sid: sid, answers: answers, opinion: op.value };
+    const waits = [0, 1500, 3000, 6000, 10000, 15000]; // 최대 6번 시도 (약 35초)
+    let lastMsg = '';
+    for (let t = 0; t < waits.length; t++) {
+      if (waits[t]) { btn.textContent = '다시 보내는 중… (' + t + ')'; await sleep(waits[t] + Math.random() * 1000); }
+      else btn.textContent = '제출 중…';
+      try {
+        const j = await post(payload);
+        if (j.ok) {
+          store.set(doneKey, Date.now()); store.del(draftKey); store.del(draftKey + '_sid');
+          bar.classList.add('hidden');
+          app.innerHTML = '<div class="card done"><div class="big">🎉</div><h2>제출이 완료되었습니다</h2>' +
+            '<p class="muted">소중한 의견 감사합니다.<br>내년도 학교 공간 운영에 반영하겠습니다.</p></div>';
+          window.scrollTo(0, 0);
+          return;
+        }
+        lastMsg = j.error || '제출하지 못했어요.';
+        if (!j.retry) break;          // 링크 오류·기간 종료 등은 재시도하지 않음
+      } catch (e) {
+        lastMsg = '접속이 많아 잠시 지연되고 있어요.';
+      }
+    }
+    btn.disabled = false; btn.textContent = '다시 제출';
+    err.textContent = lastMsg + ' 답은 저장되어 있으니 잠시 후 [다시 제출]을 눌러 주세요.';
+    err.classList.remove('hidden');
+    err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // ---------- 갤러리 위치 표시 ----------
+  const gal = $('#gallery');
+  const dots = $('#dots').children;
+  gal.addEventListener('scroll', () => {
+    const w = gal.firstElementChild.getBoundingClientRect().width + 12;
+    const idx = Math.min(dots.length - 1, Math.round(gal.scrollLeft / w));
+    for (let k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === idx);
+    $('#gcount').textContent = (idx + 1) + ' / ' + dots.length;
+  }, { passive: true });
+
+  update();
+})();
+</script>
+</body>
+</html>
