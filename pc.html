@@ -154,7 +154,7 @@
   </div>
 </div>
 
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 (function () {
   const $ = (s, el) => (el || document).querySelector(s);
@@ -201,6 +201,7 @@
   if (store.get(doneKey)) html += '<div class="notice">이 기기에서 이미 제출한 기록이 있어요. 중복 응답이 되지 않도록 해 주세요.</div>';
   html += '<div class="card"><p class="muted" style="margin:0">' + esc(sv.desc) + '</p></div>';
 
+  html += newsHtml(esc);  // 공사 예정 소식 (data.js)
   html += '<div class="card"><h2>우리 학교 학점제형 공간</h2><p class="muted" style="margin:0">공간을 살펴본 뒤 아래 문항에 답해 주세요.</p><div class="grid">' +
     SPACES.map((s, i) =>
       '<div class="space"><div class="ph"><img src="img/' + esc(s.img) + '.jpg" alt="' + esc(s.name) + ' 사진" ' +
