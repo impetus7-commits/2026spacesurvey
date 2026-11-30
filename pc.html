@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>고교학점제 학교 공간 만족도 설문(교원용·PC)</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #ffffff; --ink: #1c2330; --sub: #5b6575; --line: #e1e5ed;
+    --brand: #2f5bd3; --brand-soft: #e8eefc; --warn: #c0392b; --ok: #13834a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.55; word-break: keep-all;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.top { background: linear-gradient(135deg, #2f5bd3, #5b3fd1); color: #fff; padding: 32px 0 64px; }
+  header.top .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  header.top .school { font-size: 15px; opacity: .85; }
+  header.top h1 { margin: 6px 0 0; font-size: 28px; }
+  header.top .tag { padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  main { margin-top: -40px; padding-bottom: 120px; }
+  .card { background: var(--card); border-radius: 16px; padding: 24px 28px; box-shadow: 0 1px 2px rgba(20,30,60,.06), 0 6px 20px rgba(20,30,60,.05); margin-bottom: 18px; }
+  .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .muted { color: var(--sub); font-size: 15px; }
+  .notice { background: #fff7e0; border: 1px solid #f3d27a; color: #6d5200; border-radius: 12px; padding: 12px 16px; font-size: 15px; margin-bottom: 18px; }
+  .notice.bad { background: #fde2e2; border-color: #f0a8a8; color: #8a1f1f; }
+
+  /* 공간 소개: 3열 격자 */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .space { background: #fafbfd; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .space .ph { aspect-ratio: 4 / 3; background: #e9edf3; }
+  .space .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .space .body { padding: 12px 14px 14px; }
+  .space .name { font-weight: 700; font-size: 16px; }
+  .space .desc { font-size: 14px; color: #3c4554; margin-top: 4px; }
+
+  /* 문항: 행렬 표 */
+  table.matrix { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 14px; }
+  .matrix th, .matrix td { border-bottom: 1px solid var(--line); }
+  .matrix thead th { position: sticky; top: 0; z-index: 2; background: #f7f9fc; font-size: 14px; font-weight: 700; color: #39445a; padding: 12px 6px; text-align: center; }
+  .matrix thead th:first-child { border-top-left-radius: 10px; }
+  .matrix thead th:last-child { border-top-right-radius: 10px; }
+  .matrix thead th small { display: block; font-weight: 500; color: var(--sub); }
+  .matrix th.no, .matrix td.no { width: 48px; text-align: center; color: var(--brand); font-weight: 700; }
+  .matrix td.q { padding: 14px 12px 14px 4px; font-size: 16px; }
+  .matrix th.c { width: 96px; }
+  .matrix td.c { text-align: center; padding: 0; }
+  .matrix td.c label { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 56px; cursor: pointer; }
+  .matrix td.c label:hover { background: #f1f4fb; }
+  .matrix input[type=radio] { width: 20px; height: 20px; accent-color: var(--brand); cursor: pointer; margin: 0; }
+  .matrix input[type=radio]:focus-visible { outline: 3px solid #9fb6f0; outline-offset: 3px; }
+  .matrix .cl { display: none; }
+  .matrix tr.done td { background: #f8faff; }
+  .matrix tr.done td.no { color: var(--ok); }
+  .matrix tr.need td { background: #fdecec; }
+  .matrix tbody tr { scroll-margin-top: 80px; }
+
+  textarea { width: 100%; min-height: 140px; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; resize: vertical; background: #fff; }
+  textarea:focus { outline: none; border-color: var(--brand); }
+  .chars { text-align: right; font-size: 13px; color: var(--sub); margin-top: 4px; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 14px 0; }
+  .bar .wrap { display: flex; align-items: center; gap: 20px; }
+  .prog { flex: 1; }
+  .prog .lbl { font-size: 14px; color: var(--sub); }
+  .prog .lbl b { color: var(--ink); }
+  .track { height: 8px; background: #e6e9f0; border-radius: 4px; overflow: hidden; margin-top: 6px; max-width: 520px; }
+  .track > div { height: 100%; width: 0; background: var(--brand); transition: width .25s; }
+  button.submit { min-width: 160px; height: 50px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+  button.submit:hover { filter: brightness(1.05); }
+  button.submit.dim { background: #9fb2e6; }
+  button.submit:disabled { opacity: .7; cursor: default; }
+  .err { color: var(--warn); font-size: 15px; margin-top: 10px; }
+  .done { text-align: center; padding: 60px 20px; }
+  .done .big { font-size: 56px; }
+  .hidden { display: none !important; }
+
+  /* 창이 좁으면(휴대폰 등) 표를 세로 선택형으로 바꿈 */
+  @media (max-width: 820px) {
+    .wrap { padding: 0 16px; }
+    header.top h1 { font-size: 22px; }
+    .card { padding: 20px 18px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .matrix thead { display: none; }
+    .matrix, .matrix tbody, .matrix tr, .matrix td { display: block; width: 100%; }
+    .matrix tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .matrix td { border: 0; }
+    .matrix td.no { width: auto; text-align: left; font-size: 13px; }
+    .matrix td.q { padding: 2px 0 10px; }
+    .matrix td.c label { justify-content: space-between; min-height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 10px; margin-bottom: 6px; }
+    .matrix .cl { display: inline; }
+    .bar .hint { display: none; }
+  }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <div>
+      <div class="school">휘경여자고등학교</div>
+      <h1>고교학점제 학교 공간 운영 만족도 설문</h1>
+    </div>
+    <div class="tag">교원용 · PC</div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<div class="bar hidden" id="bar">
+  <div class="wrap">
+    <div class="prog">
+      <div class="lbl"><b id="cnt">0</b> / <span id="tot">10</span> 문항 응답<span class="hint"> · 표에서 해당하는 칸을 클릭하세요</span></div>
+      <div class="track"><div id="fill"></div></div>
+    </div>
+    <button class="submit dim" id="submitBtn" type="button">제출하기</button>
+  </div>
+</div>
+
+<script src="data.js?v=2"></script>
+<script>
+(function () {
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const app = $('#app');
+  const key = (new URLSearchParams(location.search).get('k') || '').trim();
+
+  if (!key) {
+    app.innerHTML = '<div class="card done"><div class="big">🔗</div><h2>교원용 링크로 접속해 주세요</h2>' +
+      '<p class="muted">이 화면은 교원용입니다. 교직원 메신저로 받은 링크를 처음부터 끝까지 그대로 열어 주세요.</p></div>';
+    return;
+  }
+
+  const sv = SURVEYS.teacher;
+  const N = sv.questions.length;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  // 휴대폰용 교원 설문과 같은 저장 키 → 같은 기기에서 중복 제출 경고 공유
+  const doneKey = 'hk_space_done_teacher';
+  const draftKey = 'hk_space_draft_teacher';
+
+  let html = '<div id="keyNotice"></div>';
+  if (store.get(doneKey)) html += '<div class="notice">이 기기에서 이미 제출한 기록이 있어요. 중복 응답이 되지 않도록 해 주세요.</div>';
+  html += '<div class="card"><p class="muted" style="margin:0">' + esc(sv.desc) + '</p></div>';
+
+  html += '<div class="card"><h2>우리 학교 학점제형 공간</h2><p class="muted" style="margin:0">공간을 살펴본 뒤 아래 문항에 답해 주세요.</p><div class="grid">' +
+    SPACES.map((s, i) =>
+      '<div class="space"><div class="ph"><img src="img/' + esc(s.img) + '.jpg" alt="' + esc(s.name) + ' 사진" ' +
+      (i < 3 ? '' : 'loading="lazy" ') + 'decoding="async" width="600" height="450"></div>' +
+      '<div class="body"><div class="name">' + esc(s.name) + '</div><div class="desc">' + esc(s.desc) + '</div></div></div>'
+    ).join('') + '</div></div>';
+
+  html += '<div class="card"><h2>설문 문항</h2><p class="muted" style="margin:0">각 문항에 대해 해당하는 칸을 하나씩 선택해 주세요. (괄호 안은 점수)</p>' +
+    '<table class="matrix"><thead><tr><th class="no">No</th><th style="text-align:left">문항</th>' +
+    CHOICES.map((c) => '<th class="c">' + esc(c.label) + '<small>(' + c.score + ')</small></th>').join('') +
+    '</tr></thead><tbody>' +
+    sv.questions.map((q, i) =>
+      '<tr id="q' + i + '"><td class="no">' + (i + 1) + '</td><td class="q">' + esc(q) + '</td>' +
+      CHOICES.map((c) =>
+        '<td class="c"><label title="' + esc(c.label) + '"><span class="cl">' + esc(c.label) + ' (' + c.score + ')</span>' +
+        '<input type="radio" name="q' + i + '" value="' + c.score + '" aria-label="' + (i + 1) + '번 ' + esc(c.label) + '"></label></td>'
+      ).join('') + '</tr>'
+    ).join('') + '</tbody></table></div>';
+
+  html += '<div class="card"><h2>자유 의견 <span class="muted" style="font-weight:400;font-size:15px">(선택)</span></h2>' +
+    '<p class="muted" style="margin-top:0">' + esc(OPINION_Q) + '</p>' +
+    '<textarea id="opinion" maxlength="2000" placeholder="예) 공용 공간 예약 방식을 개선했으면 좋겠습니다."></textarea>' +
+    '<div class="chars"><span id="chars">0</span> / 2000</div><div class="err hidden" id="err"></div></div>';
+  app.innerHTML = html;
+
+  const bar = $('#bar'); bar.classList.remove('hidden');
+  $('#tot').textContent = N;
+  const answers = new Array(N).fill(null);
+  const btn = $('#submitBtn');
+  const op = $('#opinion');
+
+  function update() {
+    const n = answers.filter((a) => a !== null).length;
+    $('#cnt').textContent = n;
+    $('#fill').style.width = (n / N * 100) + '%';
+    btn.classList.toggle('dim', n < N);
+  }
+  const saveDraft = () => store.set(draftKey, { answers: answers, opinion: op.value });
+
+  const draft = store.get(draftKey);
+  if (draft && Array.isArray(draft.answers) && draft.answers.length === N) {
+    draft.answers.forEach((v, i) => {
+      if (v === null) return;
+      const r = app.querySelector('input[name="q' + i + '"][value="' + v + '"]');
+      if (r) { r.checked = true; answers[i] = v; $('#q' + i).classList.add('done'); }
+    });
+    op.value = draft.opinion || '';
+    $('#chars').textContent = op.value.length;
+  }
+
+  app.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.type !== 'radio') return;
+    const i = Number(t.name.slice(1));
+    answers[i] = Number(t.value);
+    const row = $('#q' + i);
+    row.classList.add('done'); row.classList.remove('need');
+    update(); saveDraft();
+  });
+  op.addEventListener('input', () => { $('#chars').textContent = op.value.length; saveDraft(); });
+
+  // 교원키 미리 확인
+  fetch(API_URL + '?action=verify&k=' + encodeURIComponent(key))
+    .then((r) => r.json())
+    .then((j) => {
+      if (!j.ok) $('#keyNotice').innerHTML = '<div class="notice bad">교원용 링크가 올바르지 않습니다. 받은 링크를 처음부터 끝까지 그대로 다시 열어 주세요.</div>';
+    })
+    .catch(() => {});
+
+  async function post(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  btn.addEventListener('click', async () => {
+    const miss = answers.findIndex((a) => a === null);
+    if (miss >= 0) {
+      answers.forEach((a, k) => { if (a === null) $('#q' + k).classList.add('need'); });
+      $('#q' + miss).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const err = $('#err'); err.classList.add('hidden');
+    btn.disabled = true;
+    let sid = store.get(draftKey + '_sid');
+    if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store.set(draftKey + '_sid', sid); }
+    const payload = { key: key, sid: sid, answers: answers, opinion: op.value };
+    const waits = [0, 1500, 3000, 6000, 10000, 15000];
+    let lastMsg = '';
+    for (let t = 0; t < waits.length; t++) {
+      if (waits[t]) { btn.textContent = '다시 보내는 중… (' + t + ')'; await sleep(waits[t] + Math.random() * 1000); }
+      else btn.textContent = '제출 중…';
+      try {
+        const j = await post(payload);
+        if (j.ok) {
+          store.set(doneKey, Date.now()); store.del(draftKey); store.del(draftKey + '_sid');
+          bar.classList.add('hidden');
+          app.innerHTML = '<div class="card done"><div class="big">🎉</div><h2>제출이 완료되었습니다</h2>' +
+            '<p class="muted">소중한 의견 감사합니다. 내년도 학교 공간 운영에 반영하겠습니다.</p></div>';
+          window.scrollTo(0, 0);
+          return;
+        }
+        lastMsg = j.error || '제출하지 못했어요.';
+        if (!j.retry) break;
+      } catch (e) {
+        lastMsg = '접속이 많아 잠시 지연되고 있어요.';
+      }
+    }
+    btn.disabled = false; btn.textContent = '다시 제출';
+    err.textContent = lastMsg + ' 답은 저장되어 있으니 잠시 후 [다시 제출]을 눌러 주세요.';
+    err.classList.remove('hidden');
+    err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
