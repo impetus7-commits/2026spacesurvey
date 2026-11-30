@@ -58,4 +58,59 @@ const SPACES = [
   { name: '설렘온', img: 'seollemon', desc: '학생들이 고른 선택과목 수업이 이루어지는 교실입니다.' },
   { name: '아름자리', img: 'areumjari', desc: '많은 학생이 함께 강의를 듣고 발표할 수 있는 대규모 강의실입니다.' },
 ];
+
+// 공사 예정 소식 (공간 소개 바로 위에 강조 표시)
+const NEWS = {
+  title: '이번 겨울, 우리 학교가 이렇게 바뀝니다',
+  main: {
+    icon: '🚻',
+    badge: '공사 예정 2026.12 ~ 2027.3',
+    headline: '드디어! 모두의 염원이었던 새 화장실로 탈바꿈',
+    detail: '건산홀 · 본관 · 체육관 · 에문관 · 1교무실 화장실 개선공사',
+  },
+  others: [
+    { icon: '📹', headline: '학교 외부 지능형 CCTV 설치공사', detail: '학교 안 안전을 위해 지능형 CCTV를 설치합니다.' },
+  ],
+  closing: '학생의 안전과 편의를 위해 노력하고 있습니다.',
+};
+
+// 공사 소식 카드 HTML (index.html, pc.html 공통)
+function newsHtml(esc) {
+  const m = NEWS.main;
+  return '<section class="news" aria-label="공사 예정 소식">' +
+    '<div class="news-title">📢 ' + esc(NEWS.title) + '</div>' +
+    '<div class="news-main"><div class="news-icon" aria-hidden="true">' + m.icon + '</div><div>' +
+    '<span class="news-badge">' + esc(m.badge) + '</span>' +
+    '<div class="news-headline">' + esc(m.headline) + '</div>' +
+    '<div class="news-detail">' + esc(m.detail) + '</div></div></div>' +
+    NEWS.others.map((o) =>
+      '<div class="news-sub"><span class="news-sub-icon" aria-hidden="true">' + o.icon + '</span><div>' +
+      '<b>' + esc(o.headline) + '</b><div class="news-detail">' + esc(o.detail) + '</div></div></div>'
+    ).join('') +
+    '<div class="news-closing">' + esc(NEWS.closing) + '</div></section>';
+}
+
+// 공사 소식 카드 스타일 (두 화면 공통, 글자 크기 조절에 맞춰 em 단위)
+(function () {
+  const css =
+    '.news{position:relative;overflow:hidden;border-radius:16px;margin-bottom:14px;padding:18px 18px 16px;' +
+      'background:linear-gradient(135deg,#fff8e6 0%,#ffefd2 100%);border:2px solid #f5b544;box-shadow:0 4px 16px rgba(196,120,0,.12)}' +
+    '.news-title{font-weight:800;font-size:1.05em;color:#8a4b00;margin-bottom:12px}' +
+    '.news-main{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:14px;padding:16px;' +
+      'border:2px solid #ff9f1c;box-shadow:0 2px 8px rgba(255,140,0,.15)}' +
+    '.news-icon{flex:0 0 auto;font-size:2.4em;line-height:1}' +
+    '.news-badge{display:inline-block;background:#e8590c;color:#fff;font-weight:700;font-size:.8em;' +
+      'padding:3px 10px;border-radius:999px;margin-bottom:6px}' +
+    '.news-headline{font-weight:800;font-size:1.25em;line-height:1.35;color:#c2410c}' +
+    '.news-detail{font-size:.92em;color:#4a3b2a;margin-top:4px}' +
+    '.news-sub{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 14px;' +
+      'background:rgba(255,255,255,.75);border-radius:12px;border:1px solid #f3d29a}' +
+    '.news-sub-icon{font-size:1.5em;line-height:1.1}' +
+    '.news-sub b{color:#5b3a12}' +
+    '.news-closing{margin-top:14px;text-align:center;font-weight:800;font-size:1.08em;color:#fff;' +
+      'background:linear-gradient(90deg,#2f5bd3,#5b3fd1);border-radius:12px;padding:10px 12px}';
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+})();
 /* ================================================ */
