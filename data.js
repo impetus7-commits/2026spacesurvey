@@ -69,7 +69,7 @@ const NEWS = {
     detail: '건산홀 · 본관 · 체육관 · 예문관 · 1교무실 화장실 개선공사',
   },
   others: [
-    { icon: '📹', headline: '학교 외부 지능형 CCTV 설치공사', detail: '학교 안 안전을 위해 지능형 CCTV를 설치합니다.' },
+    { icon: '📹', headline: '학교 외부 지능형 CCTV 설치공사', detail: '학교 주변 안전을 위해 지능형 CCTV를 설치합니다.' },
   ],
   closing: '학생의 안전과 편의를 위해 노력하고 있습니다.',
 };
